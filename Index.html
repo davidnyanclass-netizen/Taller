@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestión de Taller</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#111;--mut:#667;--line:#d0d3d9;--head:#e8eaee;--acc:#1f4fd8;--acct:#fff;--ok:#17803d;--wa:#b45309;--dng:#c0261c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1e2126;--ink:#f1f2f4;--mut:#9aa0a8;--line:#3a3f47;--head:#2a2e35;--acc:#6f95ff;--acct:#0b1020;--ok:#4ade80;--wa:#fbbf24;--dng:#ff6b60}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#1e2126;--ink:#f1f2f4;--mut:#9aa0a8;--line:#3a3f47;--head:#2a2e35;--acc:#6f95ff;--acct:#0b1020;--ok:#4ade80;--wa:#fbbf24;--dng:#ff6b60}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:4px 0 10px}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:8px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--acct);border-color:var(--acc)}
+button.dng{color:var(--dng);border-color:var(--dng)}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 8px;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:60px;resize:vertical}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{font-size:24px;display:block}.kpi span{color:var(--mut);font-size:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tools input{flex:1;min-width:180px}.tools select{width:auto}
+.wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:62vh}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--head);cursor:pointer;font-size:12px;user-select:none;z-index:1}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--head)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.t1{color:var(--wa)}.t2{color:var(--ok)}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.full{grid-column:1/-1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px;overflow:auto;z-index:5}
+.pan{background:var(--card);border:1px solid var(--line);border-radius:12px;width:100%;max-width:760px;padding:14px}
+.pan h2{margin:0 0 4px;font-size:17px}
+.hide{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{color:var(--mut);font-size:12px;margin-top:6px}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.g{grid-template-columns:1fr 1fr}}
+.qrb{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.qrb svg{width:min(280px,100%);height:auto;aspect-ratio:1;border-radius:6px;background:#fff;flex:none;cursor:zoom-in}
+.qrb small{color:var(--mut);display:block;margin-bottom:8px;max-width:420px}
+#label{display:none}
+#viewer{max-width:560px;margin:0 auto;padding:14px}
+#viewer .head{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px}
+#viewer .mat{font-size:34px;font-weight:800;letter-spacing:.08em}
+#viewer .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+#viewer .r{display:flex;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+#viewer .r:last-child{border:0}#viewer .r b{flex:0 0 38%;color:var(--mut);font-weight:500}
+#viewer .r span{flex:1;white-space:pre-wrap;word-break:break-word}
+#viewer .foot{text-align:center;color:var(--mut);font-size:13px;margin:16px 0}
+@media print{body.pl{background:#fff}body.pl main,body.pl .ov{display:none!important}body.pl #label{display:block;text-align:center;color:#000;font-family:system-ui,sans-serif}#label svg{width:7cm;height:7cm}#label .m{font-size:26pt;font-weight:800;letter-spacing:.08em}#label .s{font-size:11pt}}
+
+.hide{display:none!important}
+.aviso{background:var(--card);border:1px solid var(--dng);color:var(--ink);border-radius:10px;padding:12px;margin-bottom:10px}
+.isum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.sc{border:2px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:13px}.sc b{font-size:24px;display:block}
+.sc.v{border-color:#16a34a}.sc.a{border-color:#eab308}.sc.r{border-color:#dc2626}
+.pbar{height:12px;border-radius:6px;background:var(--head);overflow:hidden;display:flex}.pbar i{display:block;height:100%}
+details.bk{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+details.bk>summary{padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer}
+.bs{color:var(--mut);font-size:13px;flex:1}
+.it{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.it .il{flex:1 1 100%}.it .im{flex:1 1 150px;width:auto}.it .io{flex:2 1 220px;width:auto}
+.eb{display:flex;gap:6px}
+.es{min-width:56px;min-height:48px;font-size:20px;padding:4px 8px;opacity:.5}
+.es.on{opacity:1;outline:3px solid var(--ink)}
+.es.v.on{background:#16a34a}.es.a.on{background:#eab308}.es.r.on{background:#dc2626}.es.n.on{background:#9ca3af;color:#111}
+.es.l.on{background:#eab308}.es.g.on{background:#f97316}.es.m.on{background:#dc2626}
+.sc.l{border-color:#eab308}.sc.g{border-color:#f97316}.sc.m{border-color:#dc2626}
+.isum.s6{grid-template-columns:repeat(6,1fr)}
+.dict{border-radius:12px;padding:14px;text-align:center;color:#fff;margin:12px 0}.dict b{font-size:28px;display:block;letter-spacing:.06em}
+.trz{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.jb{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.jb .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.e-p{background:#6b7280}.e-e{background:#d97706}.e-f{background:#16a34a}
+.kpis{grid-template-columns:repeat(5,1fr)}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+#informe{display:none}
+@media print{body.pi{background:#fff}body.pi main,body.pi .ov{display:none!important}body.pi #informe{display:block;color:#000;font:11pt/1.35 system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}#informe h1{font-size:17pt;margin:0 0 4px}#informe h3{margin:12px 0 4px}#informe h4{margin:8px 0 2px}#informe table{width:100%;border-collapse:collapse;margin:4px 0}#informe td,#informe th{border:1px solid #999;padding:3px 6px;text-align:left;font-size:9.5pt}#informe .dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle}}
+@media (max-width:640px){.isum,.isum.s6{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Gestión de taller · Recepción de vehículos</h1>
+<div class="aviso hide" id="loc" style="border-color:#d97706"><b>Modo local.</b> Los datos se guardan solo en este navegador y en este dispositivo. Haz copias en «Importar» &gt; «Copia de seguridad». Para compartir los datos entre varias personas hay que conectar una base de datos en línea.</div>
+<div class="aviso hide" id="aviso"><b>Sin acceso.</b> Abre este enlace con tu cuenta de Claude y pide al taller que te dé permiso de colaborador. Sin él no se pueden ver ni guardar vehículos.</div>
+<div class="msg" id="quien" style="margin:-6px 0 8px"></div>
+<div class="kpis">
+<div class="kpi"><b id="k1">0</b><span>Vehículos registrados</span></div>
+<div class="kpi"><b id="k2">0</b><span>En el taller ahora</span></div>
+<div class="kpi"><b id="k3">0</b><span>Entregados</span></div>
+<div class="kpi"><b id="k4">0</b><span>Entradas este mes</span></div>
+<div class="kpi"><b id="k5">0</b><span>Trabajos en proceso</span></div>
+</div>
+<details><summary>Datos del taller y acceso</summary><div class="g" id="tg"></div>
+<div style="margin-top:10px"><label>Enlace de este programa (solo el administrador lo cambia)</label><input id="lnk" placeholder="https://claude.ai/artifact/..."><div class="msg" id="lnkmsg"></div></div></details>
+<div class="tools">
+<button class="pri" id="new">+ Recepcionar vehículo</button>
+<input id="q" placeholder="Buscar matrícula, VIN, cliente, marca, modelo…">
+<select id="st"><option value="">Todos</option><option value="T">En el taller</option><option value="E">Entregados</option></select>
+<button id="qa">QR de acceso</button><button id="imp">Importar</button><button id="exp">Exportar CSV</button>
+</div>
+<div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table><div class="empty hide" id="em">Sin vehículos todavía. Usa «Recepcionar vehículo» o «Importar».</div></div>
+<div class="msg" id="msg"></div>
+</main>
+<div class="ov hide" id="ov"><div class="pan">
+<h2 id="pt">Recepción de vehículo</h2>
+<div class="g" id="fg"></div>
+<div id="qrbox" class="qrb hide"></div>
+<div class="trz hide" id="trz"><h3 style="margin:0 0 8px">Trazabilidad · trabajos hechos y en curso</h3>
+<div class="g"><div><label>Tipo de trabajo</label><select id="j_tipo"></select></div><div><label>Estado</label><select id="j_est"></select></div><div><label>Hecho por</label><input id="j_tec"></div><div><label>Fecha y hora</label><input id="j_ini" type="datetime-local"></div><div class="full"><label>Trabajo realizado o en curso</label><textarea id="j_desc" style="min-height:48px"></textarea></div></div>
+<div class="row"><button class="pri" id="j_add">Añadir al historial</button><button id="j_print">Imprimir historial</button></div><div class="msg" id="j_msg"></div><div id="trl" style="margin-top:10px"></div></div>
+<div class="row"><button class="pri" id="sv">Guardar</button><button id="out">Dar salida hoy</button><button id="insb" class="hide">Inspección multipunto</button><button id="itvb" class="hide">Informe Pre-ITV</button><button class="dng hide" id="del">Eliminar</button><button id="cl">Cerrar</button></div>
+<div class="msg" id="pm"></div>
+</div></div>
+<div class="ov hide" id="ov2"><div class="pan">
+<h2>Importar / Exportar</h2>
+<p class="msg">Pega el contenido copiado de Excel o un CSV con fila de cabecera (Bastidor (VIN), Matrícula, Marca…). Las columnas se reconocen por su nombre.</p>
+<textarea id="ta" style="min-height:200px;font:12px monospace"></textarea>
+<div class="row"><input type="file" id="fl" accept=".csv,.txt,.tsv" style="width:auto"><button class="pri" id="go">Importar pegado</button><button id="cp">Copiar todo (CSV)</button><button id="bk">Copia de seguridad (JSON)</button><button id="rs">Restaurar copia pegada</button><input type="file" id="fj" accept=".json" style="width:auto" title="Restaurar desde archivo .json"><button id="cl2">Cerrar</button></div>
+<div class="msg" id="pm2"></div>
+</div></div>
+<div class="ov hide" id="ins"><div class="pan" id="insp" style="max-width:1000px"></div></div>
+<div class="ov hide" id="itv"><div class="pan" id="itvp" style="max-width:1000px"></div></div>
+<datalist id="l_cat"><option value="M1"><option value="M2"><option value="M3"><option value="N1"><option value="N2"><option value="N3"><option value="L3e"><option value="O1"><option value="O2"></datalist>
+<div id="informe"></div>
+<datalist id="l_comb"><option value="Reserva"><option value="1/4"><option value="1/2"><option value="3/4"><option value="Lleno"></datalist>
+<div id="label"></div>
+<script>/* QRCode for JavaScript - (c) 2009 Kazuhiko Arase - licencia MIT */
+(function(){var M={},C={};function R(n){n=n.replace("./","");if(C[n])return C[n].exports;var m=C[n]={exports:{}};M[n](m,m.exports,R);return m.exports}
+M["QR8bitByte"]=function(module,exports,require){var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M["QRBitBuffer"]=function(module,exports,require){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M["QRErrorCorrectLevel"]=function(module,exports,require){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M["QRMaskPattern"]=function(module,exports,require){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M["QRMath"]=function(module,exports,require){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M["QRMode"]=function(module,exports,require){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M["QRPolynomial"]=function(module,exports,require){var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M["QRRSBlock"]=function(module,exports,require){var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+
+
+
+
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+M["QRUtil"]=function(module,exports,require){var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M["index"]=function(module,exports,require){
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+window.QRLib={QRCode:R("index"),EC:R("QRErrorCorrectLevel")};})();</script>
+<script>
+const $=s=>document.querySelector(s);
+/* ---- modo local: funciona sin la base de datos de Claude (guarda en este navegador) ---- */
+const LOCAL=!(window.claude&&typeof window.claude.use==='function');let CL=window.claude,ERR='';
+if(LOCAL){(()=>{
+ const KEY='tallerdb_v1';let M={};const subs={};
+ const load=()=>{try{M=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}};
+ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+ const cp=o=>JSON.parse(JSON.stringify(o));
+ const notify=c=>(subs[c]||[]).forEach(f=>f());
+ const sub=(c,f)=>{(subs[c]=subs[c]||[]).push(f);setTimeout(f,0)};
+ const put=(c,id,d)=>{(M[c]=M[c]||{})[id]=cp(d);persist();notify(c)};
+ load();
+ const coll=c=>({
+  onSnapshot(cb){sub(c,()=>cb({docs:Object.keys(M[c]||{}).map(id=>({id,exists:true,data:()=>cp(M[c][id])}))}))},
+  doc:id=>({set:async d=>put(c,id,d),delete:async()=>{if(M[c]){delete M[c][id];persist();notify(c)}}})
+ });
+ const dref=p=>{const [c,id]=p.split('/');return{
+  onSnapshot(cb){sub(c,()=>{const x=(M[c]||{})[id];cb({exists:!!x,data:()=>cp(x||{})})})},
+  set:async d=>put(c,id,d)}};
+ const nombre=()=>{let n='';try{n=localStorage.getItem('taller_nombre')||''}catch(e){}
+  if(!n){try{n=(prompt('¿Cómo te llamas? Tu nombre se anotará en los trabajos y recepciones que registres.')||'').trim()}catch(e){}
+   if(!n)n='Taller';try{localStorage.setItem('taller_nombre',n)}catch(e){}}return n};
+ addEventListener('storage',e=>{if(e.key===KEY){load();Object.keys(subs).forEach(notify)}});
+ window.__local={dump:()=>cp(M),restore:o=>{M=cp(o);persist();Object.keys(subs).forEach(notify)}};
+ CL={use:async n=>n==='db'?{collection:coll,doc:dref}:{canEdit:async()=>true,me:async()=>({id:'local',name:nombre()})}};
+})()}
+
+/* ---- estado ---- */
+let db=null,usr=null,col=null,rows=[],cfg={},canEdit=false,uid=null,myName='',loaded=false,sk='fent',sd=-1,cur=null,armed=false,routed='';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fd=s=>s?String(s).split('-').reverse().join('/'):'';
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>(b%36).toString(36)).join('');
+const appUrl=()=>String(cfg.url||(/^https?:/.test(location.href)?location.href:'')).trim().replace(/#.*$/,'');
+const msg=t=>$('#msg').textContent=t;
+const MANT=['Mantenimiento preventivo','Mantenimiento correctivo','Revisión periódica','Preparación ITV','Neumáticos','Diagnosis','Carrocería','Otro'];
+const COMB=['Reserva','1/4','1/2','3/4','Lleno'];
+const F=[['vin','Bastidor (VIN)'],['mat','Matrícula'],['marca','Marca'],['modelo','Modelo'],['motor','Motorización'],['anio','Año','number'],['color','Color'],['cliente','Cliente'],['dni','DNI'],['fent','Fecha de entrada','date'],['km','Kilómetros','number'],['fsal','Fecha de salida','date'],['razon','Razón de entrada','area'],['mant','Tipo de mantenimiento','list',MANT],['tel','Teléfono cliente'],['comb','Combustible','list',COMB],['fprev','Fecha prevista de entrega','date'],['recep','Recepcionado por'],['obj','Objetos / accesorios / llaves','area'],['danos','Daños previos','area']];
+const TC=F.slice(0,14).map(f=>f[0]);
+/* formularios */
+$('#fg').innerHTML=F.map(([k,l,t,o])=>{
+ const c=(t==='area'?'full':'');
+ const inp=t==='area'?`<textarea id="f_${k}"></textarea>`:`<input id="f_${k}" type="${t==='number'||t==='date'?t:'text'}"${t==='list'?` list="l_${k}"`:''}${k==='mat'||k==='vin'?' style="text-transform:uppercase"':''}>${t==='list'?`<datalist id="l_${k}">${o.map(x=>`<option value="${x}">`).join('')}</datalist>`:''}`;
+ return `<div class="${c}"><label>${l}</label>${inp}</div>`}).join('');
+
+const TALLER=[['nombre','Nombre comercial / Razón social'],['nif','NIF/CIF'],['dom','Domicilio'],['reg','Nº Registro Especial de Taller'],['tel','Teléfono']];
+$('#tg').innerHTML=TALLER.map(([k,l])=>`<div><label>${l}</label><input id="t_${k}"></div>`).join('');
+function cfgUi(){
+ TALLER.forEach(([k])=>{const e=$('#t_'+k);if(document.activeElement!==e)e.value=cfg[k]||'';e.disabled=!canEdit});
+ const l=$('#lnk');if(document.activeElement!==l)l.value=cfg.url||'';l.disabled=!canEdit;
+ $('#lnkmsg').textContent=appUrl()?'':(canEdit?'Pega aquí el enlace de este programa (Compartir > Copiar enlace) para activar los QR.':'El administrador aún no ha activado los QR.');
+}
+async function saveCfg(){
+ const o={};TALLER.forEach(([k])=>o[k]=$('#t_'+k).value.trim());o.url=$('#lnk').value.trim();
+ try{await db.doc('config/app').set(o);msg('Datos del taller guardados.')}catch(e){msg('No se pudo guardar: '+(e.message||e.code))}
+}
+[...TALLER.map(t=>'#t_'+t[0]),'#lnk'].forEach(s=>$(s).onchange=saveCfg);
+/* tabla */
+$('#th').innerHTML='<tr><th data-k="_e">Estado</th>'+TC.map(k=>`<th data-k="${k}">${F.find(f=>f[0]===k)[1]}</th>`).join('')+'<th>Trabajos</th></tr>';
+$('#th').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sd=sk===k?-sd:1;sk=k;draw()};
+const est=r=>r.fsal?'E':'T';
+function draw(){
+ const q=$('#q').value.toLowerCase(),s=$('#st').value;
+ let L=rows.filter(r=>(!s||est(r)===s)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+ L.sort((a,b)=>{const x=sk==='_e'?est(a):a[sk],y=sk==='_e'?est(b):b[sk];const n=!isNaN(x)&&!isNaN(y)&&x!==''&&y!=='';return sd*(n?x-y:String(x||'').localeCompare(String(y||''),'es'))});
+ $('#tb').innerHTML=L.map(r=>`<tr data-id="${r.id}"><td><span class="tag ${est(r)==='T'?'t1':'t2'}">${est(r)==='T'?'En taller':'Entregado'}</span></td>`+TC.map(k=>`<td>${esc(k==='fent'||k==='fsal'?fd(r[k]):r[k])}</td>`).join('')+`<td>${jcell(r.id)}</td></tr>`).join('');
+ $('#em').classList.toggle('hide',L.length>0);
+ const m=today().slice(0,7);
+ $('#k1').textContent=rows.length;$('#k2').textContent=rows.filter(r=>!r.fsal).length;
+ $('#k3').textContent=rows.filter(r=>r.fsal).length;$('#k4').textContent=rows.filter(r=>(r.fent||'').slice(0,7)===m).length;
+}
+$('#tb').onclick=e=>{const tr=e.target.closest('tr');if(tr)open(tr.dataset.id)};
+$('#q').oninput=draw;$('#st').onchange=draw;
+
+
+/* ---- ficha ---- */
+function open(id){
+ cur=id;armed=false;$('#del').textContent='Eliminar';
+ const r=rows.find(x=>x.id===id)||{fent:today(),recep:myName};
+ F.forEach(([k])=>$('#f_'+k).value=r[k]||'');
+ $('#pt').textContent=id?'Vehículo '+(r.mat||''):'Recepción de vehículo';
+ $('#del').classList.toggle('hide',!id||!canEdit);$('#out').classList.toggle('hide',!!r.fsal);$('#insb').classList.toggle('hide',!id);$('#itvb').classList.toggle('hide',!id);
+ $('#pm').textContent='';$('#ov').classList.remove('hide');qrShow(r,id);trzShow(id);
+}
+$('#new').onclick=()=>{if(!db){msg('El programa no está conectado a la base de datos: '+(ERR||'recarga la página')+'. Abre este archivo directamente en tu navegador.');return}open(null)};
+$('#cl').onclick=()=>$('#ov').classList.add('hide');
+async function commit(){
+ const o={};F.forEach(([k])=>o[k]=$('#f_'+k).value.trim());
+ o.mat=o.mat.toUpperCase();o.vin=o.vin.toUpperCase();
+ if(!o.mat){$('#pm').textContent='La matrícula es obligatoria.';$('#f_mat').focus();return false}
+ const id=cur||rnd(),d={...(rows.find(x=>x.id===id)||{}),...o};delete d.id;
+ if(!cur){d.creada=new Date().toISOString();d.por=myName||''}
+ try{await col.doc(id).set(d);cur=id;return true}catch(e){$('#pm').textContent='No se pudo guardar: '+(e.message||e.code);return false}
+}
+$('#sv').onclick=async()=>{if(await commit())$('#ov').classList.add('hide')};
+$('#out').onclick=async()=>{if(!$('#f_fsal').value)$('#f_fsal').value=today();if(await commit())$('#ov').classList.add('hide')};
+$('#del').onclick=async()=>{if(!armed){armed=true;$('#del').textContent='¿Seguro? Pulsa otra vez';return}
+ try{await col.doc(cur).delete();$('#ov').classList.add('hide')}catch(e){$('#pm').textContent='No se pudo eliminar: '+(e.message||e.code)}};
+/* ---- QR ---- */
+function qrSvg(t){const q=new QRLib.QRCode(-1,t.length>100?QRLib.EC.L:QRLib.EC.M);q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
+
+async function qrShow(r,id){
+ const b=$('#qrbox');if(!id){b.classList.add('hide');return}
+ if(!appUrl()){b.innerHTML='<small>Los QR se activan cuando el administrador indica el enlace del programa en «Datos del taller y acceso».</small>';b.classList.remove('hide');return}
+ const u=appUrl()+'#v-'+id;
+ b.innerHTML=qrSvg(u)+`<div><small>Al escanearlo se abre este programa directamente en la ficha de este coche (hace falta tener acceso al programa).</small><button id="pl">Imprimir etiqueta QR</button></div>`;
+ b.classList.remove('hide');$('#pl').onclick=()=>printLabel(r,u);
+}
+function printLabel(r,u){
+ $('#label').innerHTML=`<div class="s">${esc(cfg.nombre||'')}</div>${qrSvg(u)}<div class="m">${esc(r.mat)}</div><div class="s">${esc([r.marca,r.modelo].filter(Boolean).join(' '))}</div><div class="s">Entrada: ${fd(r.fent)}</div>`;
+ document.body.classList.add('pl');setTimeout(()=>{window.print();document.body.classList.remove('pl')},60);
+}
+$('#qa').onclick=()=>{
+ if(!appUrl()){msg('Primero indica el enlace del programa en «Datos del taller y acceso».');return}
+ const u=appUrl()+'#nuevo',d=document.createElement('div');d.className='ov';
+ d.style.cssText='background:#fff;align-items:center;flex-direction:column;color:#111;text-align:center;gap:10px';
+ d.innerHTML=qrSvg(u)+'<h2 style="margin:0">Escanea para recepcionar un coche</h2><div class="row"><button id="pq">Imprimir</button><button id="cq">Cerrar</button></div>';
+ d.querySelector('svg').style.cssText='width:min(80vw,50vh);height:auto';document.body.appendChild(d);
+ $('#cq').onclick=()=>d.remove();
+ $('#pq').onclick=()=>{$('#label').innerHTML=`<div class="s">${esc(cfg.nombre||'')}</div>${qrSvg(u)}<div class="m" style="font-size:18pt">Recepción de vehículos</div><div class="s">Escanea para dar de alta un coche</div>`;d.remove();document.body.classList.add('pl');setTimeout(()=>{window.print();document.body.classList.remove('pl')},60)};
+};
+/* ---- ruta por hash ---- */
+function route(){
+ const h=location.hash.slice(1);if(!h||h===routed||!db||!loaded)return;
+ if(h==='nuevo'){routed=h;open(null)}
+ else if(h.startsWith('v-')){const r=rows.find(x=>x.id===h.slice(2));routed=h;if(r)open(r.id);else msg('No encuentro ese vehículo (puede haberse eliminado).')}
+}
+addEventListener('hashchange',()=>{routed='';route()});
+/* ---- importar / exportar ---- */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const MAP={};F.forEach(([k,l])=>MAP[norm(l)]=k);Object.assign(MAP,{vin:'vin',bastidor:'vin',km:'km',entrada:'fent',salida:'fsal',razon:'razon',mantenimiento:'mant',ano:'anio',telefono:'tel',objetos:'obj'});
+function parse(t){
+ const l1=t.split('\n')[0],d=['\t',';',','].map(c=>[c,l1.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const out=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===d){r.push(c);c=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))out.push(r);r=[]}
+  else c+=ch}
+ r.push(c);if(r.some(x=>x.trim()))out.push(r);return out;
+}
+const iso=s=>{s=String(s||'').trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;m=s.match(/^\d{4}-\d{2}-\d{2}/);return m?m[0]:''};
+
+async function doImport(t){
+ const T=parse(t);if(T.length<2){$('#pm2').textContent='No encuentro datos. Incluye la fila de cabecera.';return}
+ const cols=T[0].map(h=>MAP[norm(h)]||null);let n=0,skip=0;
+ for(const r of T.slice(1)){
+  const o={};cols.forEach((k,j)=>{if(k)o[k]=(r[j]||'').trim()});
+  ['fent','fsal','fprev'].forEach(k=>o[k]=iso(o[k]));
+  o.mat=(o.mat||'').toUpperCase();o.vin=(o.vin||'').toUpperCase();
+  if(!o.mat||rows.some(x=>(o.vin&&x.vin===o.vin)||(x.mat===o.mat&&x.fent===o.fent))){skip++;continue}
+  try{await col.doc(rnd()).set({...o,creada:new Date().toISOString(),por:myName||''});n++;$('#pm2').textContent='Importando… '+n}catch(e){$('#pm2').textContent='Error tras '+n+': '+(e.message||e.code);return}
+  await new Promise(z=>setTimeout(z,50));
+ }
+ $('#pm2').textContent=`Importados ${n} vehículos. Omitidos ${skip} (sin matrícula o ya existentes).`;
+}
+$('#imp').onclick=()=>{$('#ta').value='';$('#pm2').textContent='';$('#ov2').classList.remove('hide')};
+$('#cl2').onclick=()=>$('#ov2').classList.add('hide');
+$('#go').onclick=()=>doImport($('#ta').value);
+$('#fl').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(String(r.result));r.readAsText(f)};
+async function exportar(){
+ const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+ const c=[F.map(f=>f[1]).join(';')].concat(rows.map(r=>F.map(([k,,t])=>q(t==='date'?fd(r[k]):r[k])).join(';'))).join('\n');
+ const a=$('#ta');$('#ov2').classList.remove('hide');a.value=c;a.select();
+ try{await navigator.clipboard.writeText(c);$('#pm2').textContent='CSV copiado. Pégalo en Excel.'}catch(e){$('#pm2').textContent='Selecciona el texto y cópialo.'}
+}
+$('#exp').onclick=exportar;$('#cp').onclick=exportar;
+/* ---- inspección multipunto ---- */
+const CAT1=[
+['Exterior, carrocería y visibilidad',['Daños de carrocería en recepción|Nº zonas afectadas','Estado de pintura y corrosión|Estado general','Parabrisas y lunas|Impactos/fisuras','Escobillas limpiaparabrisas|Del/Tras','Sistema lavaparabrisas|Nivel / Difusores','Espejos retrovisores|Izq / Der','Cerraduras y cierre centralizado|Mando / Puertas']],
+['Alumbrado y señalización',['Luces de posición y circulación diurna (DRL)','Luces de cruce y carretera|Reglaje / Estado','Intermitentes y luces de emergencia (warning)','Luces de freno (incluida 3.ª luz)','Luz de marcha atrás y antinieblas','Iluminación de matrícula y cortesía','Estado de tulipas y faros|Opacidad / Humedad']],
+['Interior, confort y electrónica',['Testigos del cuadro de instrumentos|Códigos / Testigos','Claxon o bocina','Climatización, A/C y calefacción|Temp. salida °C','Elevalunas, techos y luneta térmica','Cinturones de seguridad','Freno de estacionamiento (manual o eléctrico)|Dientes / Estado','Tapicería, pedales y mandos interiores']],
+['Vano motor y niveles de fluidos',['Nivel y estado del aceite de motor|Nivel / Estado','Líquido refrigerante|Nivel / °C protección','Líquido de frenos|% humedad','Líquido de dirección asistida|Nivel / N/A si EPS','Correa auxiliar y poleas/tensores','Manguitos y tubos de admisión/refrigeración','Filtro de aire y conductos','Fugas visibles en parte superior del motor']],
+['Sistema de carga y arranque',['Batería y bornes','Tensión en reposo y arranque|Ej: 12.6 V / 10.4 V','Carga del alternador y SOH/CCA|Ej: 14.2 V / 85% SOH']],
+['Neumáticos y ruedas',['Profundidad del dibujo|DI / DD / TI / TD en mm','Patrón de desgaste|Uniforme / Irregular','Presión de inflado|Del / Tras en bar','Flancos, banda y llantas|DOT / Estado','Rueda de repuesto o kit antipinchazos|Presión / Caducidad']],
+['Frenos, dirección y suspensión en elevador',['Frenos (pastillas, discos y latiguillos)|Pastillas Del/Tras mm','Dirección y transmisión|Rótulas / Guardapolvos','Suspensión|Amortiguadores / Silentblocks','Rodamientos y línea de escape']],
+['Bajos y estanqueidad general',['Bajos, cárter, transmisión y cubrecárter']]];
+const CAT2=[["Documentación e Identificación", ["Permiso de circulación vigente y datos coincidentes", "Tarjeta de inspección técnica (ficha técnica) y vigencia ITV", "Último informe de ITV y ausencia de defectos graves pendientes", "Seguro obligatorio en vigor y sin incidencias", "Impuesto municipal (IVTM) al corriente de pago", "Número de bastidor (VIN) legible en chasis y parabrisas", "Coincidencia del VIN entre documentación, placa y chasis", "Código de motor legible y acorde al modelo instalado", "Reformas homologadas inscritas en ficha técnica", "Historial de mantenimiento sellado o justificantes de taller", "Libro de manual de usuario y duplicado de llaves", "Distintivo ambiental correspondiente (si aplica)", "Ausencia de cargas, embargos o reservas de dominio (compraventa)", "Coherencia del cuentakilómetros con desgaste e ITV previas|km / desgaste", "Dotación legal: triángulos/baliza V-16, chaleco y gato/herramientas"]], ["Exterior, Carrocería y Cristales", ["Pintura uniforme sin piel de naranja anómala ni repintados chapuceros", "Medición de espesor de pintura homogénea entre paneles|µm por panel", "Holguras y alineación uniforme de aletas, puertas, capó y maletero", "Parachoques delantero y trasero bien anclados sin grietas ni holguras", "Parrilla frontal, rejillas y entradas de aire íntegras", "Ausencia de corrosión, óxido perforante o burbujas en bordes y taloneras", "Bajos de carrocería, largueros y pisos sin golpes ni corrosión severa", "Pasos de rueda y faldones sin deformaciones ni roturas", "Bisagras de puertas sin holgura vertical ni ruidos al abrir", "Retenes y topes de puertas firmes y sin chasquidos", "Cerraduras, manetas exteriores y bombines operativos", "Amortiguadores/hidráulicos de capó y portón trasero operativos", "Gomas y burletes de puertas, ventanillas y maletero sin grietas ni humedad", "Parabrisas delantero sin impactos en zona de barrido ni fisuras", "Luneta térmica trasera íntegra y filamentos funcionando", "Cristales laterales sin rayaduras profundas ni láminas no autorizadas", "Escobillas limpiaparabrisas delanteras y traseras (goma flexible y limpia)", "Eyectores lavaparabrisas orientados y con caudal correcto", "Espejos retrovisores exteriores: carcasas, cristales, plegado y regulación", "Tapa de depósito de combustible, junta y cierre de seguridad"]], ["Alumbrado y Señalización", ["Faros delanteros: transparencia, sin opacidad ni condensación interna", "Luces de cruce (cortas): funcionamiento y altura correcta", "Luces de carretera (largas) y ráfagas operativas", "Luces de posición delanteras y traseras", "Luces diurnas (DRL) operativas en ambos lados", "Intermitentes laterales, delanteros y traseros (frecuencia correcta)", "Luces de emergencia (warning) operativas", "Luces de freno (principales y tercera luz de freno)", "Luz o luces de marcha atrás operativas", "Luz antiniebla trasera y antiniebla delantera (si equipa)", "Iluminación de matrícula trasera legible y sin bombillas fundidas", "Catadióptricos / reflectantes traseros intactos", "Regulación de altura de faros (manual o automática / lavafaros si xenón/LED)", "Ausencia de lámparas o adaptadores no homologados en ópticas", "Claxon / bocina con sonido claro y accionamiento inmediato"]], ["Habitáculo, Ergonomía y Confort", ["Cierre centralizado y mando a distancia operativos en todas las puertas", "Elevalunas eléctricos delanteros y traseros (subida, bajada y antipinzamiento)", "Espejo retrovisor interior (posición antideslumbrante o fotocromático)", "Asientos delanteros: guías, reclinado, altura y sujeción firme", "Asientos traseros: abatimiento, anclajes y reposacabezas completos", "Tapicería de asientos sin roturas, quemaduras ni manchas persistentes", "Cinturones de seguridad (todos): cinta sin cortes, buen enrollado y hebillas", "Testigos de abrochado de cinturón y avisadores acústicos", "Volante: estado del aro, regulación en altura/profundidad y mandos", "Cuadro de instrumentos: retroiluminación, velocímetro, tacómetro y odómetro", "Testigos de avería (ABS, airbag, motor, batería, aceite, presión neumáticos)", "Chequeo de testigos al dar contacto (se encienden y apagan como corresponde)", "Climatización / aire acondicionado: enfría, calienta y caudal de aire", "Aireadores y trampillas de recirculación sin ruidos ni olores a humedad", "Sistema de audio / infoentretenimiento, pantalla táctil, Bluetooth y altavoces", "Tomas de corriente de 12 V / USB / cargador inalámbrico operativos", "Luces interiores de cortesía, lectura y maletero", "Parasoles, guantera y reposabrazos con cierres y bisagras sanas", "Alfombrillas bien fijadas sin interferir con pedales", "Ausencia de olores a combustible, refrigerante o humedad bajo moqueta"]], ["Motor, Alimentación y Refrigeración", ["Arranque en frío sin vacilaciones ni ruidos metálicos anormales", "Ralentí estable en frío y en caliente sin oscilaciones", "Respuesta progresiva al acelerador sin tirones ni retrasos", "Sonido mecánico del motor sin golpeteos de bielas, taqués o cadena", "Correa de accesorios / alternador: tensión, alineación y sin grietas", "Rodillos, tensor y poleas sin chirridos ni holguras", "Correa o cadena de distribución: intervalo de cambio o ausencia de ruidos", "Soportes / tacos de motor y caja sin vibraciones excesivas ni roturas", "Batería: bornes limpios y apretados, sujeción firme y tensión correcta|V", "Alternador cargando correctamente en ralentí y con consumidores encendidos", "Filtro de aire y conductos de admisión sin fisuras ni entradas de aire no medidas", "Manguitos de admisión / sobrealimentación (turbo) sin grietas ni aceite excesivo", "Turbocompresor: sin silbidos agudos anómalos, fugas ni pérdida de presión", "Sistema de combustible / inyección: sin fugas, olor a gasolina o fallos de cilindro", "Bujías o calentadores / bobinas y cableado en buen estado", "Nivel de líquido refrigerante en vaso de expansión entre mín. y máx.", "Aspecto del refrigerante limpio (sin aceite flotando ni suciedad ferrosa)", "Tapón del vaso de expansión / radiador y manguitos sin hinchazón ni fugas", "Radiador limpio por delante sin obstrucciones ni aletas aplastadas", "Electroventilador (y termostato) funcionando a temperatura de servicio"]], ["Lubricación, Fugas y Sistema de Escape", ["Nivel de aceite de motor medido correctamente (varilla o sensor)", "Tapón de llenado de aceite y varilla sin emulsión blanquecina (\"mayonesa\")", "Ausencia de fugas de aceite por junta de culata, tapa de balancines o cárter", "Ausencia de fugas de refrigerante, dirección asistida o condensación anómala", "Respiradero / ventilación del cárter (PCV) sin sobrepresión ni expulsión de aceite", "Colector de escape sin grietas, fugas de gases ni espárragos rotos", "Tramo intermedio, flexible y silenciosos íntegros sin perforaciones", "Soportes y gomas de escape firmes sin golpes contra el chasis", "Catalizador, filtro de partículas (FAP/DPF) y sensores sin manipulaciones", "Color de humos de escape normal (sin humo azul, blanco denso o negro excesivo)", "Nivel de líquido limpiaparabrisas (y AdBlue si aplica) correcto", "Cubre-cárter y protecciones inferiores bien fijados y sin restos de fluidos"]], ["Transmisión, Embrague y Caja de Cambios", ["Embrague: recorrido, tacto progresivo y punto de fricción normal", "Embrague sin patinamiento al acelerar en marchas largas", "Volante motor (bimasa/monomasa) sin vibraciones ni golpeteos al arrancar/parar", "Palanca de cambios: precisión, holgura moderada y engrane suave en todas las marchas", "Marcha atrás engrana sin rascar y con luz operativa", "Caja automática / DSG / CVT: cambios suaves, sin tirones ni retrasos", "Ausencia de fugas de valvulina / ATF en caja de cambios y diferenciales", "Palieres / semiejes sin holguras ni golpes al acelerar o girar", "Guardapolvos de transmisión (lado rueda y lado caja) íntegros y sin grasa proyectada", "Árbol de transmisión, flector y soportes centrales (en propulsión/4x4)", "Diferencial trasero y tracción total / reductora (si aplica) sin zumbidos", "Sin saltos de marcha en retención ni ruidos de rodamientos en caja"]], ["Dirección, Suspensión y Bastidor", ["Volante centrado en línea recta y sin holgura excesiva al girar", "Asistencia de dirección (hidráulica o eléctrica) uniforme y sin tirones", "Nivel de líquido de dirección asistida correcto y sin fugas (si aplica)", "Cremallera de dirección y fuelles sin pérdidas de fluido ni holguras", "Rótulas de dirección y axiales sin holgura en prueba de palanca", "Brazos de suspensión / trapecios sin deformaciones ni corrosión severa", "Silentblocks de suspensión sin grietas, desgarros ni holguras", "Rótulas de suspensión (inferiores/superiores) sin juego ni ruidos secos", "Barra estabilizadora, bieletas y gomas sin claqueteos en baches", "Amortiguadores delanteros y traseros sin fugas de aceite ni rebote excesivo", "Muelles helicoidales (o balonas/suspensión neumática) íntegros y sin espiras rotas", "Copelas / soportes superiores de amortiguador sin ruidos al girar en parado", "Altura de carrocería equilibrada entre lado izquierdo y derecho", "Subchasis y anclajes de suspensión firmes y sin fisuras"]], ["Ruedas y Neumáticos", ["Dibujo de neumáticos con profundidad superior al mínimo legal (1,6 mm)|DI / DD / TI / TD en mm", "Desgaste uniforme en toda la banda (sin escalonamiento ni desgaste por bordes)", "Flancos de neumáticos sin cortes, bultos, deformaciones ni cuarteo", "Coincidencia de medidas, índice de carga y código de velocidad con ficha técnica", "Mismo tipo/dibujo por eje y fecha de fabricación (DOT) no envejecida", "Presión de inflado ajustada según fabricante (incluida rueda de repuesto)|Del / Tras en bar", "Válvulas y tapones en buen estado (y sensor TPMS sin aviso)", "Llantas sin golpes, fisuras, alabeos ni separadores no homologados", "Tornillos o tuercas de rueda completos, sin roscas dañadas y al par correcto", "Rodamientos de rueda sin zumbido creciente con la velocidad"]], ["Frenos, Electrónica y Prueba Dinámica", ["Nivel de líquido de frenos correcto y estado sin degradación/humedad|% humedad", "Latiguillos y tuberías de freno sin grietas, roces, abultamientos ni fugas", "Discos de freno: espesor suficiente, sin grietas, rebabas extremas ni alabeo|mm", "Pastillas de freno (y zapatas/tambores traseros) con espesor suficiente|mm", "Pinzas de freno y pistones sin fugas ni agarrotamientos", "Tacto del pedal de freno firme, sin esponjosidad ni hundimiento progresivo", "Freno de estacionamiento (manual o eléctrico): retención en pendiente y suelta", "Frenada equilibrada en línea recta sin tirones ni vibraciones al frenar", "Funcionamiento de ABS y control de estabilidad (ESP/DSC) sin códigos de fallo", "Lectura de centralitas (OBD / diagnóstico) sin averías activas ni ocultas|Códigos", "Comportamiento en carretera: estabilidad, ausencia de vibraciones y ruidos parásitos", "Conclusión final de estado, prioridad de reparaciones y presupuesto estimado"]]];
+const mkIT=C=>{const a=[];C.forEach((b,bi)=>b[1].forEach(x=>{const [t,p]=x.split('|');a.push({n:a.length+1,b:bi,t,p:p||'Medida / valor'})}));return a};
+let CAT=CAT2,IT=mkIT(CAT2);
+const useCat=v=>{CAT=v===1?CAT1:CAT2;IT=mkIT(CAT)};
+const EST={v:'🟢',a:'🟡',r:'🔴',n:'N/A'},COL={v:'#16a34a',a:'#eab308',r:'#dc2626',n:'#9ca3af'};
+let I=null,insps=[],ifil='all',itm=null;
+const nowL=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const st=n=>(I.items[n]||{}).e||'',vl=(n,k)=>(I.items[n]||{})[k]||'';
+const it=n=>I.items[n]||(I.items[n]={});
+function sum(){const S={v:0,a:0,r:0,n:0,p:0};IT.forEach(x=>S[st(x.n)||'p']++);return S}
+function newIns(r){return{id:rnd(),vid:r.id,cat:'v2',creada:new Date().toISOString(),cab:{mat:r.mat||'',mm:[r.marca,r.modelo].filter(Boolean).join(' '),motor:r.motor||'',vin:r.vin||'',km:r.km||'',comb:r.comb||'',fecha:nowL(),tec:myName,cliente:r.cliente||'',obs:''},items:{}}}
+function insOpen(vid,iid){
+ const r=rows.find(x=>x.id===vid);if(!r)return;
+ const L=insps.filter(x=>x.vid===vid).sort((a,b)=>(b.creada||'').localeCompare(a.creada||''));
+ const f=L.find(x=>x.id===iid)||(iid==='new'?null:L[0]);
+ I=JSON.parse(JSON.stringify(f||newIns(r)));useCat(I.cat==='v2'?2:1);ifil='all';renderIns();$('#ins').classList.remove('hide');
+}
+function renderIns(){
+ const c=I.cab,CB=[['mat','Matrícula'],['mm','Marca / modelo'],['motor','Motor'],['vin','Bastidor (VIN)'],['km','Kilometraje'],['comb','Nivel de combustible'],['fecha','Fecha y hora','datetime-local'],['tec','Técnico asignado'],['cliente','Cliente']];
+ const L=insps.filter(x=>x.vid===I.vid).sort((a,b)=>(b.creada||'').localeCompare(a.creada||''));
+ const opts=(L.some(x=>x.id===I.id)?'':`<option value="${I.id}">Nueva (sin guardar)</option>`)+L.map(x=>`<option value="${x.id}" ${x.id===I.id?'selected':''}>${esc((x.cab&&x.cab.fecha||'').replace('T',' '))}</option>`).join('');
+ $('#insp').innerHTML=`<h2>Hoja de inspección multipunto · ${esc(c.mat)}</h2>${I.cat==='v2'?'':'<div class="msg">Inspección guardada con el listado antiguo de 42 puntos.</div>'}
+<div class="row" style="margin:0 0 8px"><select id="isel" style="width:auto">${opts}</select><button id="inew">Nueva inspección</button></div>
+<div class="g">${CB.map(([k,l,t])=>`<div><label>${l}</label><input data-c="${k}" type="${t||'text'}" value="${esc(c[k])}"${k==='comb'?' list="l_comb"':''}></div>`).join('')}<div class="full"><label>Observaciones generales de recepción</label><textarea data-c="obs">${esc(c.obs)}</textarea></div></div>
+<div class="isum" id="isum"></div>
+<div class="row"><button data-f="all">Todos</button><button data-f="ra">Solo 🔴 y 🟡</button><button data-f="p">Pendientes</button></div>
+<div style="margin-top:10px">${CAT.map((b,bi)=>`<details class="bk" id="bk${bi}"${bi?'':' open'}><summary><b>${bi+1}. ${esc(b[0])}</b><span class="bs" id="bs${bi}"></span><button class="bok" data-b="${bi}">Resto en 🟢</button></summary>${IT.filter(x=>x.b===bi).map(x=>`<div class="it" data-n="${x.n}"><div class="il"><b>${x.n}.</b> ${esc(x.t)}</div><div class="eb">${['v','a','r','n'].map(e=>`<button class="es ${e}" data-n="${x.n}" data-e="${e}">${EST[e]}</button>`).join('')}</div><input class="im" data-n="${x.n}" placeholder="${esc(x.p)}" value="${esc(vl(x.n,'m'))}"><input class="io" data-n="${x.n}" placeholder="Observaciones del técnico" value="${esc(vl(x.n,'o'))}"></div>`).join('')}</details>`).join('')}</div>
+<div class="row"><button class="pri" id="isave">Guardar</button><button id="iprint">Imprimir informe</button><button id="ijson">Copiar JSON</button><button id="iclose">Cerrar</button></div><div class="msg" id="ims"></div>`;
+ refresh();
+}
+function refresh(){
+ const S=sum();
+ $('#isum').innerHTML=[['v','🟢 Verde'],['a','🟡 Amarillo'],['r','🔴 Rojo'],['n','N/A'],['p','Pendientes']].map(([k,l])=>`<div class="sc ${k}"><b>${S[k]}</b>${l}</div>`).join('')+`<div style="grid-column:1/-1"><div class="msg">Revisados ${IT.length-S.p} de ${IT.length}</div><div class="pbar">${['v','a','r','n'].map(k=>`<i style="width:${S[k]/IT.length*100}%;background:${COL[k]}"></i>`).join('')}</div></div>`;
+ document.querySelectorAll('#insp .es').forEach(b=>b.classList.toggle('on',st(b.dataset.n)===b.dataset.e));
+ CAT.forEach((b,bi)=>{const c={v:0,a:0,r:0},ls=IT.filter(x=>x.b===bi);let vis=0;
+  ls.forEach(x=>{const e=st(x.n);if(c[e]!==undefined)c[e]++;const show=ifil==='all'||(ifil==='ra'&&(e==='r'||e==='a'))||(ifil==='p'&&!e);document.querySelector(`#insp .it[data-n="${x.n}"]`).style.display=show?'':'none';if(show)vis++});
+  $('#bs'+bi).textContent=`${c.v} 🟢 | ${c.a} 🟡 | ${c.r} 🔴`;
+  const d=$('#bk'+bi);d.style.display=vis?'':'none';if(ifil!=='all'&&vis)d.open=true});
+ document.querySelectorAll('#insp [data-f]').forEach(b=>b.classList.toggle('pri',b.dataset.f===ifil));
+}
+function sched(){$('#ims').textContent='Cambios sin guardar…';clearTimeout(itm);itm=setTimeout(()=>{itm=null;saveIns()},800)}
+async function saveIns(){try{await db.collection('inspecciones').doc(I.id).set({...I,upd:new Date().toISOString()});$('#ims').textContent='Guardado ✓'}catch(e){$('#ims').textContent='No se pudo guardar: '+(e.message||e.code)}}
+async function flush(){if(itm){clearTimeout(itm);itm=null;await saveIns()}}
+function informe(){
+ const c=I.cab,S=sum(),dot=e=>`<span class="dot" style="background:${COL[e]||'#fff;border:1px solid #666'}"></span>`;
+ const row=x=>`<tr><td>${x.n}</td><td>${dot(st(x.n))} ${esc(x.t)}</td><td>${esc(vl(x.n,'m'))}</td><td>${esc(vl(x.n,'o'))}</td></tr>`;
+ const tb=L=>`<table><tr><th>Nº</th><th>Punto</th><th>Medida</th><th>Observaciones</th></tr>${L.map(row).join('')}</table>`;
+ const lst=(e,h)=>{const L=IT.filter(x=>st(x.n)===e);return L.length?`<h3>${h}</h3>${tb(L)}`:''};
+ return `<h1>${esc(cfg.nombre||'Taller')} · Informe de inspección multipunto</h1><p>${esc(cfg.tel||'')} ${esc(cfg.dom||'')}</p>
+<table><tr><td>Matrícula: <b>${esc(c.mat)}</b></td><td>Vehículo: ${esc(c.mm)}</td><td>Motor: ${esc(c.motor)}</td></tr><tr><td>VIN: ${esc(c.vin)}</td><td>Km: ${esc(c.km)}</td><td>Combustible: ${esc(c.comb)}</td></tr><tr><td>Fecha: ${esc((c.fecha||'').replace('T',' '))}</td><td>Técnico: ${esc(c.tec)}</td><td>Cliente: ${esc(c.cliente)}</td></tr></table>
+${c.obs?`<p><b>Observaciones de recepción:</b> ${esc(c.obs)}</p>`:''}
+<p><b>Resumen:</b> ${dot('v')} ${S.v} correctos &nbsp; ${dot('a')} ${S.a} preventivos &nbsp; ${dot('r')} ${S.r} urgentes &nbsp; ${dot('n')} ${S.n} no aplica &nbsp; · ${S.p} sin revisar</p>
+${lst('r','🔴 Urgente / Crítico')}${lst('a','🟡 Preventivo / Vigilar')}<h3>Detalle completo</h3>${CAT.map((b,bi)=>`<h4>${bi+1}. ${esc(b[0])}</h4>${tb(IT.filter(x=>x.b===bi))}`).join('')}`;
+}
+$('#insb').onclick=()=>{if(cur)insOpen(cur)};
+$('#insp').addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t||!I)return;
+ if(t.classList.contains('es')){const o=it(t.dataset.n);o.e=o.e===t.dataset.e?'':t.dataset.e;refresh();sched()}
+ else if(t.classList.contains('bok')){e.preventDefault();IT.filter(x=>x.b==t.dataset.b&&!st(x.n)).forEach(x=>{it(x.n).e='v'});refresh();sched()}
+ else if(t.dataset.f){ifil=t.dataset.f;refresh()}
+ else if(t.id==='inew'){await flush();insOpen(I.vid,'new')}
+ else if(t.id==='isave'){clearTimeout(itm);itm=null;await saveIns()}
+ else if(t.id==='iprint'){await flush();$('#informe').innerHTML=informe();document.body.classList.add('pi');setTimeout(()=>{window.print();document.body.classList.remove('pi')},60)}
+ else if(t.id==='ijson'){try{await navigator.clipboard.writeText(JSON.stringify(I,null,2));$('#ims').textContent='JSON copiado.'}catch(x){$('#ims').textContent='No se pudo copiar.'}}
+ else if(t.id==='iclose'){await flush();$('#ins').classList.add('hide')}
+});
+$('#insp').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.c)I.cab[t.dataset.c]=t.value;
+ else if(t.dataset.n)it(t.dataset.n)[t.classList.contains('im')?'m':'o']=t.value;
+ else return;sched()});
+$('#insp').addEventListener('change',async e=>{if(e.target.id==='isel'){await flush();insOpen(I.vid,e.target.value)}});
+
+/* ---- informe Pre-ITV ---- */
+const TCAT=[
+['Identificación del vehículo',['Documentación reglamentaria|Permiso / Ficha ITV / Seguro','Número de bastidor (VIN)|Legibilidad / Coincidencia','Placas de matrícula|Del / Tras / Estado']],
+['Acondicionamiento exterior, carrocería y chasis',['Carrocería y estructura/chasis|Corrosión / Daños','Puertas, capó, maletero y cierres','Vidrios de seguridad y láminas|Campo visión / Homologación','Limpia y lavaparabrisas','Retrovisores y protecciones exteriores']],
+['Acondicionamiento interior',['Asientos y sus anclajes','Cinturones de seguridad y anclajes|Nº plazas comprobadas','Campo de visión directa y antivaho/antihielo','Mandos, salientes interiores y dispositivos de seguridad']],
+['Alumbrado y señalización',['Luces de cruce y carretera|Reglaje / Intensidad','Luces de posición, gálibo y estacionamiento','Luces indicadoras de dirección y emergencia','Luces de frenado|Izq / Der / 3.ª luz','Luz de marcha atrás, antinieblas y matrícula','Catadióptricos y señalización específica']],
+['Emisiones contaminantes',['Gases de escape en motores de encendido por chispa (gasolina/GLP/GNC)|CO ralentí % / CO acel. % / Lambda','Gases de escape en motores de encendido por compresión (diésel)|Opacidad m⁻¹ / Partículas','Sistemas anticontaminación y nivel sonoro|OBD / FAP / EGR / dB']],
+['Frenos',['Freno de servicio (frenómetro)|Eficacia % / Desequilibrio Del-Tras %','Freno de estacionamiento|Eficacia %','Pedal, circuito y asistencia de frenado','Elementos mecánicos de frenado|Discos / Pastillas / Latiguillos']],
+['Dirección',['Desviación de ruedas (alineación al paso)|Deriva m/km','Volante, columna y caja de dirección','Timonería, rótulas y servodirección']],
+['Ejes, ruedas, neumáticos y suspensión',['Ejes y ruedas|Bujes / Llantas / Tornillería','Dimensiones y equivalencias de neumáticos|Medida / Carga / Velocidad','Estado y dibujo de neumáticos|Profundidad mín. 1,6 mm','Suspensión|Eficacia % / Amortiguadores / Silentblocks']],
+['Motor y transmisión',['Estado general del motor y fugas|Sin goteo / Fuga','Sistema de alimentación','Sistema de escape|Estanqueidad / Fijación','Transmisión|Guardapolvos / Holguras']],
+['Otros elementos y testigos',['Testigos de fallo en cuadro de instrumentos|MIL / ABS / Airbag / TPMS','Reformas no autorizadas|Sin reformas / Anotadas','Dispositivos de acoplamiento o soporte exterior|Enganche / Piña eléctrica','Equipos específicos según categoría/uso|Tacógrafo / Limitador / N/A']]];
+const TIT=[];TCAT.forEach((b,bi)=>b[1].forEach(s=>{const [t,p]=s.split('|');TIT.push({n:TIT.length+1,b:bi,t,p:p||'Medida / dato técnico'})}));
+const TE={v:'🟢 OK',l:'🟡 L',g:'🟠 G',m:'🔴 MG',n:'N/A'},TCOL={v:'#16a34a',l:'#eab308',g:'#f97316',m:'#dc2626',n:'#9ca3af'};
+const TTL={v:'Sin defecto / Conforme',l:'Defecto leve',g:'Defecto grave',m:'Defecto muy grave',n:'No aplica'};
+let T=null,tvs=[],tfil='all',ttm=null;
+const ts=n=>(T.items[n]||{}).e||'',tl=(n,k)=>(T.items[n]||{})[k]||'',ti=n=>T.items[n]||(T.items[n]={});
+function tsum(){const S={v:0,l:0,g:0,m:0,n:0,p:0};TIT.forEach(x=>S[ts(x.n)||'p']++);return S}
+function dict(S){
+ if(S.m)return['NEGATIVA','#dc2626','🔴','Riesgo inmediato: prohibida la circulación por sus propios medios (traslado en grúa).'];
+ if(S.g)return['DESFAVORABLE','#f97316','🟠','Plazo reglamentario para subsanar los defectos y volver a inspección.'];
+ if(S.v+S.l+S.n===0)return['SIN EVALUAR','#6b7280','⚪','Marca los puntos para calcular el dictamen.'];
+ return['FAVORABLE','#16a34a','🟢',S.l?'Con defectos leves anotados: deben subsanarse.':'Sin defectos.'];
+}
+function newTv(r){return{id:rnd(),vid:r.id,creada:new Date().toISOString(),cab:{mat:r.mat||'',vin:r.vin||'',mm:[r.marca,r.modelo].filter(Boolean).join(' '),mot:'',cat:'',fmat:'',km:r.km||'',fecha:nowL(),tec:myName,tipo:'Pre-ITV periódica',obs:''},items:{}}}
+function tvOpen(vid,iid){
+ const r=rows.find(x=>x.id===vid);if(!r)return;
+ const L=tvs.filter(x=>x.vid===vid).sort((a,b)=>(b.creada||'').localeCompare(a.creada||''));
+ const f=L.find(x=>x.id===iid)||(iid==='new'?null:L[0]);
+ T=JSON.parse(JSON.stringify(f||newTv(r)));tfil='all';renderTv();$('#itv').classList.remove('hide');
+}
+function renderTv(){
+ const c=T.cab,SEL=(k,o)=>`<select data-c="${k}"><option value=""></option>${o.map(x=>`<option${c[k]===x?' selected':''}>${x}</option>`).join('')}</select>`;
+ const CB=[['mat','Matrícula'],['vin','Bastidor (VIN)'],['mm','Marca / modelo'],['mot','Motorización',SEL('mot',['Gasolina','Diésel','Híbrido','Eléctrico'])],['cat','Categoría (M1, N1…)'],['fmat','Fecha 1.ª matriculación','date'],['km','Kilometraje'],['fecha','Fecha y hora de inspección','datetime-local'],['tec','Técnico responsable'],['tipo','Tipo de revisión',SEL('tipo',['Pre-ITV periódica','Revisión tras reforma','Segunda inspección'])]];
+ const L=tvs.filter(x=>x.vid===T.vid).sort((a,b)=>(b.creada||'').localeCompare(a.creada||''));
+ const opts=(L.some(x=>x.id===T.id)?'':`<option value="${T.id}">Nuevo (sin guardar)</option>`)+L.map(x=>`<option value="${x.id}"${x.id===T.id?' selected':''}>${esc((x.cab&&x.cab.fecha||'').replace('T',' '))}</option>`).join('');
+ $('#itvp').innerHTML=`<h2>Informe Pre-ITV · ${esc(c.mat)}</h2>
+<div class="row" style="margin:0 0 8px"><select id="tsel" style="width:auto">${opts}</select><button id="tnew">Nuevo informe</button></div>
+<div class="g">${CB.map(([k,l,t])=>`<div><label>${l}</label>${t&&t.startsWith('<')?t:`<input data-c="${k}" type="${t||'text'}" value="${esc(c[k])}"${k==='cat'?' list="l_cat"':''}>`}</div>`).join('')}<div class="full"><label>Observaciones generales</label><textarea data-c="obs">${esc(c.obs)}</textarea></div></div>
+<div class="dict" id="tdict"></div><div class="isum s6" id="tsum"></div>
+<div class="row"><button data-f="all">Todos</button><button data-f="d">Solo defectos (L + G + MG)</button><button data-f="p">Pendientes</button></div>
+<div style="margin-top:10px">${TCAT.map((b,bi)=>`<details class="bk" id="xk${bi}"${bi?'':' open'}><summary><b>Capítulo ${bi+1}. ${esc(b[0])}</b><span class="bs" id="xs${bi}"></span><button class="bok" data-b="${bi}">Resto en 🟢 OK</button></summary>${TIT.filter(x=>x.b===bi).map(x=>`<div class="it" data-n="${x.n}"><div class="il"><b>${x.n}.</b> ${esc(x.t)}</div><div class="eb">${['v','l','g','m','n'].map(e=>`<button class="es ${e}" title="${TTL[e]}" data-n="${x.n}" data-e="${e}">${TE[e]}</button>`).join('')}</div><input class="im" data-n="${x.n}" placeholder="${esc(x.p)}" value="${esc(tl(x.n,'m'))}"><input class="io" data-n="${x.n}" placeholder="Código / descripción del defecto u observación" value="${esc(tl(x.n,'o'))}"></div>`).join('')}</details>`).join('')}</div>
+<div class="row"><button class="pri" id="tsave">Guardar</button><button id="tprint">Imprimir informe</button><button id="tjson">Copiar JSON</button><button id="tclose">Cerrar</button></div><div class="msg" id="tms"></div>`;
+ trefresh();
+}
+function trefresh(){
+ const S=tsum(),D=dict(S),d=$('#tdict');
+ d.style.background=D[1];d.innerHTML=`${D[2]} DICTAMEN ITV<b>${D[0]}</b><span>${esc(D[3])}${D[0]==='FAVORABLE'&&S.p?` (provisional: quedan ${S.p} puntos sin revisar)`:''}</span>`;
+ $('#tsum').innerHTML=[['v','🟢 Sin defecto'],['l','🟡 Leves (L)'],['g','🟠 Graves (G)'],['m','🔴 Muy graves (MG)'],['n','N/A'],['p','Pendientes']].map(([k,l])=>`<div class="sc ${k}"><b>${S[k]}</b>${l}</div>`).join('')+`<div style="grid-column:1/-1"><div class="msg">Revisados ${40-S.p} de 40</div><div class="pbar">${['v','l','g','m','n'].map(k=>`<i style="width:${S[k]/40*100}%;background:${TCOL[k]}"></i>`).join('')}</div></div>`;
+ document.querySelectorAll('#itvp .es').forEach(b=>b.classList.toggle('on',ts(b.dataset.n)===b.dataset.e));
+ TCAT.forEach((b,bi)=>{const c={v:0,l:0,g:0,m:0},ls=TIT.filter(x=>x.b===bi);let vis=0;
+  ls.forEach(x=>{const e=ts(x.n);if(c[e]!==undefined)c[e]++;const show=tfil==='all'||(tfil==='d'&&(e==='l'||e==='g'||e==='m'))||(tfil==='p'&&!e);document.querySelector(`#itvp .it[data-n="${x.n}"]`).style.display=show?'':'none';if(show)vis++});
+  $('#xs'+bi).textContent=`${c.v} 🟢 | ${c.l} 🟡 | ${c.g} 🟠 | ${c.m} 🔴`;
+  const k=$('#xk'+bi);k.style.display=vis?'':'none';if(tfil!=='all'&&vis)k.open=true});
+ document.querySelectorAll('#itvp [data-f]').forEach(b=>b.classList.toggle('pri',b.dataset.f===tfil));
+}
+function tsched(){$('#tms').textContent='Cambios sin guardar…';clearTimeout(ttm);ttm=setTimeout(()=>{ttm=null;tsave()},800)}
+async function tsave(){try{await db.collection('itv').doc(T.id).set({...T,upd:new Date().toISOString()});$('#tms').textContent='Guardado ✓'}catch(e){$('#tms').textContent='No se pudo guardar: '+(e.message||e.code)}}
+async function tflush(){if(ttm){clearTimeout(ttm);ttm=null;await tsave()}}
+function informeTv(){
+ const c=T.cab,S=tsum(),D=dict(S),dot=e=>`<span class="dot" style="background:${TCOL[e]||'#fff;border:1px solid #666'}"></span>`;
+ const row=x=>`<tr><td>${x.n}</td><td>${dot(ts(x.n))} ${esc(x.t)} <small>${ts(x.n)?TE[ts(x.n)]:'—'}</small></td><td>${esc(tl(x.n,'m'))}</td><td>${esc(tl(x.n,'o'))}</td></tr>`;
+ const tb=L=>`<table><tr><th>Nº</th><th>Punto</th><th>Medida / dato</th><th>Defecto / observación</th></tr>${L.map(row).join('')}</table>`;
+ const lst=(e,h)=>{const L=TIT.filter(x=>ts(x.n)===e);return L.length?`<h3>${h}</h3>${tb(L)}`:''};
+ return `<h1>${esc(cfg.nombre||'Taller')} · Informe de inspección Pre-ITV</h1><p>${esc(cfg.tel||'')} ${esc(cfg.dom||'')}</p>
+<table><tr><td>Matrícula: <b>${esc(c.mat)}</b></td><td>VIN: ${esc(c.vin)}</td><td>Vehículo: ${esc(c.mm)}</td></tr><tr><td>Motorización: ${esc(c.mot)}</td><td>Categoría: ${esc(c.cat)}</td><td>1.ª matriculación: ${fd(c.fmat)}</td></tr><tr><td>Km: ${esc(c.km)}</td><td>Fecha: ${esc((c.fecha||'').replace('T',' '))}</td><td>Técnico: ${esc(c.tec)}</td></tr><tr><td colspan="3">Tipo de revisión: ${esc(c.tipo)}</td></tr></table>
+<div style="background:${D[1]};color:#fff;padding:8px 12px;margin:8px 0"><b style="font-size:15pt">${D[2]} DICTAMEN: ${D[0]}</b><div style="font-size:10pt">${esc(D[3])}</div></div>
+${c.obs?`<p><b>Observaciones:</b> ${esc(c.obs)}</p>`:''}
+<p><b>Resumen:</b> ${dot('v')} ${S.v} sin defecto &nbsp; ${dot('l')} ${S.l} leves &nbsp; ${dot('g')} ${S.g} graves &nbsp; ${dot('m')} ${S.m} muy graves &nbsp; ${dot('n')} ${S.n} no aplica · ${S.p} sin revisar</p>
+${lst('m','🔴 Defectos muy graves (MG)')}${lst('g','🟠 Defectos graves (G)')}${lst('l','🟡 Defectos leves (L)')}<h3>Detalle completo</h3>${TCAT.map((b,bi)=>`<h4>Capítulo ${bi+1}. ${esc(b[0])}</h4>${tb(TIT.filter(x=>x.b===bi))}`).join('')}
+<p style="font-size:9pt;color:#444">Informe orientativo de pre-inspección elaborado por el taller. El resultado oficial solo lo emite la estación de ITV.</p>`;
+}
+$('#itvb').onclick=()=>{if(cur)tvOpen(cur)};
+$('#itvp').addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t||!T)return;
+ if(t.classList.contains('es')){const o=ti(t.dataset.n);o.e=o.e===t.dataset.e?'':t.dataset.e;trefresh();tsched()}
+ else if(t.classList.contains('bok')){e.preventDefault();TIT.filter(x=>x.b==t.dataset.b&&!ts(x.n)).forEach(x=>{ti(x.n).e='v'});trefresh();tsched()}
+ else if(t.dataset.f){tfil=t.dataset.f;trefresh()}
+ else if(t.id==='tnew'){await tflush();tvOpen(T.vid,'new')}
+ else if(t.id==='tsave'){clearTimeout(ttm);ttm=null;await tsave()}
+ else if(t.id==='tprint'){await tflush();$('#informe').innerHTML=informeTv();document.body.classList.add('pi');setTimeout(()=>{window.print();document.body.classList.remove('pi')},60)}
+ else if(t.id==='tjson'){try{await navigator.clipboard.writeText(JSON.stringify(T,null,2));$('#tms').textContent='JSON copiado.'}catch(x){$('#tms').textContent='No se pudo copiar.'}}
+ else if(t.id==='tclose'){await tflush();$('#itv').classList.add('hide')}
+});
+$('#itvp').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.c)T.cab[t.dataset.c]=t.value;
+ else if(t.dataset.n)ti(t.dataset.n)[t.classList.contains('im')?'m':'o']=t.value;
+ else return;tsched()});
+$('#itvp').addEventListener('change',async e=>{if(e.target.id==='tsel'){await tflush();tvOpen(T.vid,e.target.value)}});
+
+/* ---- trazabilidad de trabajos ---- */
+const JT=['Mantenimiento','Reparación','Cambio de pieza','Diagnosis','Carrocería / pintura','Neumáticos','Preparación ITV','Otro'];
+const JE={p:'Pendiente',e:'En proceso',f:'Finalizado'};
+let jobs=[];
+const who=()=>myName||'Usuario';
+const fdt=s=>{try{return new Date(s).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}};
+$('#j_tipo').innerHTML=JT.map(x=>`<option>${x}</option>`).join('');
+$('#j_est').innerHTML=Object.entries(JE).map(([k,v])=>`<option value="${k}"${k==='e'?' selected':''}>${v}</option>`).join('');
+function jcell(id){
+ const J=jobs.filter(j=>j.vid===id),p=J.filter(j=>j.est==='e').length,q=J.filter(j=>j.est==='p').length;
+ return J.length?`${p?`<span class="badge e-e">${p} en proceso</span> `:''}${q?`<span class="badge e-p">${q} pend.</span> `:''}<span class="msg">${J.length} en total</span>`:'<span class="msg">—</span>';
+}
+function trzShow(id){
+ $('#trz').classList.toggle('hide',!id);if(!id)return;
+ $('#j_tec').value=myName;$('#j_ini').value=nowL();$('#j_desc').value='';$('#j_est').value='e';$('#j_msg').textContent='';trzList();
+}
+function trzList(){
+ if(!cur)return;
+ const L=jobs.filter(x=>x.vid===cur).sort((a,b)=>(b.ini||'').localeCompare(a.ini||''));
+ $('#trl').innerHTML=L.length?L.map(j=>`<div class="jb" data-j="${j.id}"><div class="top"><span class="badge e-${j.est}">${JE[j.est]||esc(j.est)}</span><b>${esc(j.tipo)}</b><span class="msg" style="margin:0">${fdt(j.ini)} · hecho por ${esc(j.tec||'—')}${j.fin?' · finalizado '+fdt(j.fin):''}</span></div>
+<div style="margin:6px 0;white-space:pre-wrap">${esc(j.desc)}</div>
+<details><summary class="msg">Historial de cambios (${(j.hist||[]).length})</summary>${(j.hist||[]).map(h=>`<div class="msg">${fdt(h.f)} · ${esc(h.q||'—')} · ${JE[h.e]||''}${h.n?' · '+esc(h.n):''}</div>`).join('')}</details>
+${j.est==='f'&&!canEdit?'':`<div class="row" style="margin-top:6px"><select class="js" style="width:auto">${Object.entries(JE).map(([k,v])=>`<option value="${k}"${k===j.est?' selected':''}>${v}</option>`).join('')}</select><input class="jn" placeholder="Nota (opcional)" style="flex:1;min-width:140px"><button class="ju">Actualizar</button>${canEdit?'<button class="dng jd">Eliminar</button>':''}</div>`}</div>`).join(''):'<div class="msg">Aún no hay trabajos registrados para este vehículo.</div>';
+}
+$('#j_add').onclick=async()=>{
+ const d=$('#j_desc').value.trim();if(!d){$('#j_msg').textContent='Describe el trabajo.';return}
+ const est=$('#j_est').value,now=new Date().toISOString();
+ const j={vid:cur,tipo:$('#j_tipo').value,desc:d,est,tec:$('#j_tec').value.trim()||who(),ini:$('#j_ini').value||nowL(),por:who(),creada:now,fin:est==='f'?now:'',hist:[{f:now,q:who(),e:est,n:'Alta del trabajo'}]};
+ try{await db.collection('trabajos').doc(rnd()).set(j);$('#j_desc').value='';$('#j_msg').textContent='Añadido al historial.'}catch(e){$('#j_msg').textContent='No se pudo guardar: '+(e.message||e.code)}
+};
+$('#trl').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const c=b.closest('.jb'),id=c&&c.dataset.j,j=jobs.find(x=>x.id===id);if(!j)return;
+ try{
+  if(b.classList.contains('ju')){
+   const est=c.querySelector('.js').value,n=c.querySelector('.jn').value.trim();if(est===j.est&&!n)return;
+   const now=new Date().toISOString(),d={...j};delete d.id;
+   d.est=est;d.fin=est==='f'?(j.fin||now):'';d.hist=[...(j.hist||[]),{f:now,q:who(),e:est,n}];
+   await db.collection('trabajos').doc(id).set(d);
+  }else if(b.classList.contains('jd')){
+   if(b.dataset.a!=='1'){b.dataset.a='1';b.textContent='¿Seguro?';return}
+   await db.collection('trabajos').doc(id).delete();
+  }
+ }catch(x){$('#j_msg').textContent='No se pudo guardar: '+(x.message||x.code)}
+});
+$('#j_print').onclick=()=>{
+ const r=rows.find(x=>x.id===cur);if(!r)return;
+ const L=jobs.filter(x=>x.vid===cur).sort((a,b)=>(a.ini||'').localeCompare(b.ini||''));
+ $('#informe').innerHTML=`<h1>${esc(cfg.nombre||'Taller')} · Historial de trabajos</h1><p>${esc(cfg.tel||'')} ${esc(cfg.dom||'')}</p>
+<table><tr><td>Matrícula: <b>${esc(r.mat)}</b></td><td>Vehículo: ${esc([r.marca,r.modelo].filter(Boolean).join(' '))}</td><td>VIN: ${esc(r.vin)}</td></tr><tr><td>Cliente: ${esc(r.cliente)}</td><td>Entrada: ${fd(r.fent)}</td><td>Km: ${esc(r.km)}</td></tr></table>
+<table><tr><th>Fecha</th><th>Tipo</th><th>Trabajo</th><th>Estado</th><th>Hecho por</th></tr>${L.map(j=>`<tr><td>${fdt(j.ini)}</td><td>${esc(j.tipo)}</td><td>${esc(j.desc)}</td><td>${JE[j.est]||''}${j.fin?'<br>'+fdt(j.fin):''}</td><td>${esc(j.tec||'')}</td></tr>`).join('')||'<tr><td colspan="5">Sin trabajos registrados.</td></tr>'}</table>
+${L.map(j=>`<h4>${esc(j.tipo)} · ${fdt(j.ini)}</h4>${(j.hist||[]).map(h=>`<div style="font-size:9.5pt">${fdt(h.f)} · ${esc(h.q||'—')} · ${JE[h.e]||''}${h.n?' · '+esc(h.n):''}</div>`).join('')}`).join('')}`;
+ document.body.classList.add('pi');setTimeout(()=>{window.print();document.body.classList.remove('pi')},60);
+};
+
+function quienUi(){
+ const q=$('#quien');q.textContent=(myName?myName+' · ':'')+(LOCAL?'modo local':(canEdit?'administrador':'colaborador'))+' ';
+ if(LOCAL){const b=document.createElement('button');b.textContent='Cambiar nombre';b.style.cssText='padding:2px 8px;font-size:12px';
+  b.onclick=()=>{const n=(prompt('Tu nombre:',myName)||'').trim();if(n){myName=n;try{localStorage.setItem('taller_nombre',n)}catch(e){}quienUi()}};q.appendChild(b)}
+}
+/* ---- copia de seguridad (modo local) ---- */
+if(LOCAL){
+ $('#loc').classList.remove('hide');
+ $('#bk').onclick=()=>{const c=JSON.stringify(window.__local.dump(),null,1);$('#ta').value=c;$('#ov2').classList.remove('hide');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'application/json'}));a.download='copia-taller-'+today()+'.json';a.click()}catch(e){}
+  $('#pm2').textContent='Copia completa generada (también se descarga como archivo). Guárdala en un lugar seguro.'};
+ const rest=t=>{try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;window.__local.restore(o);$('#pm2').textContent='Copia restaurada: '+Object.keys(o).map(k=>k+' ('+Object.keys(o[k]||{}).length+')').join(', ')}catch(e){$('#pm2').textContent='El texto no es una copia válida (JSON).'}};
+ $('#rs').onclick=()=>rest($('#ta').value);
+ $('#fj').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>rest(String(r.result));r.readAsText(f)};
+}else{['#bk','#rs','#fj'].forEach(x=>$(x).classList.add('hide'))}
+/* ---- arranque ---- */
+(async()=>{
+ draw();
+ try{db=await CL.use('db');usr=await CL.use('user')}catch(e){db=null;ERR=String(e&&e.message||e)}
+ if(!db){const v=$('#aviso');v.classList.remove('hide');if(LOCAL||ERR)v.innerHTML='<b>No se pudo iniciar la base de datos.</b> '+esc(ERR)+' Abre este archivo directamente en tu navegador (doble clic) o súbelo a tu hosting; la vista previa del chat no guarda datos.';return}
+ try{canEdit=!!(usr&&await usr.canEdit());const m=await usr.me();uid=m.id;myName=m.name||''}catch(e){}
+ quienUi();
+ col=db.collection('vehiculos');
+ col.onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;draw();route();msg('')},e=>msg('No se pudo leer la base de datos: '+(e.message||e.code)));
+ db.collection('inspecciones').onSnapshot(s=>{insps=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});
+ db.collection('itv').onSnapshot(s=>{tvs=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});
+ db.collection('trabajos').onSnapshot(s=>{jobs=s.docs.map(d=>({...d.data(),id:d.id}));$('#k5').textContent=jobs.filter(j=>j.est==='e').length;trzList();draw()},()=>{});
+ db.doc('config/app').onSnapshot(s=>{cfg=s.exists?s.data():{};cfgUi()},()=>{});
+})();
+
+</script>
+</body>
+</html>
